@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бит &amp; Байт</title>
+<style>
+:root{--bg:#0d1220;--card:#161d33;--accent:#4da3ff;--accent2:#ffd166;--good:#4ade80;--bad:#f87171;--text:#e8ecf7;--muted:#8b93ad;--mono:'Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{padding:2.2rem 1rem;text-align:center;background:linear-gradient(180deg,#131a30,#0d1220);border-bottom:1px solid #232b47}
+h1{font-size:2.2rem;letter-spacing:1px}
+.logo span{color:var(--accent)}
+.float{display:inline-block;animation:jump 1.6s ease-in-out infinite}
+.float:nth-child(2){animation-delay:.2s}.float:nth-child(3){animation-delay:.4s}
+@keyframes jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+section{margin:2.2rem 0;background:var(--card);border:1px solid #232b47;border-radius:14px;padding:1.5rem}
+h2{margin-bottom:.8rem;font-size:1.3rem}
+h2 .em{margin-right:.4rem}
+button{cursor:pointer;border:none;border-radius:8px;font-size:1rem;padding:.7rem 1.2rem;background:var(--accent);color:#0d1220;font-weight:700;transition:transform .1s,opacity .2s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+input{font-size:1.05rem;padding:.7rem .9rem;border-radius:8px;border:1px solid #2c3554;background:#0f1628;color:var(--text);width:100%;max-width:420px}
+input:focus{outline:2px solid var(--accent)}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted);font-size:.92rem}
+.result{margin-top:.8rem;font-size:1.05rem;min-height:1.4rem}
+.ok{color:var(--good)}.fail{color:var(--bad)}.gold{color:var(--accent2)}
+.qbtns{display:grid;gap:.6rem;margin-top:1rem}
+.qbtns button{text-align:left;background:#1f2846;color:var(--text);font-weight:500}
+.qbtns button.right{background:var(--good);color:#0d1220}
+.qbtns button.wrong{background:var(--bad);color:#0d1220}
+.tag{display:inline-block;background:#1f2846;border-radius:6px;padding:.2rem .5rem;font-size:.85rem;color:var(--accent)}
+#arena{position:relative;height:300px;background:#0f1628;border:1px solid #2c3554;border-radius:10px;overflow:hidden;touch-action:manipulation}
+.cell{position:absolute;font-size:1.7rem;user-select:none;cursor:pointer;animation:pop .3s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.stat{display:flex;gap:1.5rem;margin:.6rem 0}
+.big{font-size:2rem;font-weight:800;color:var(--accent2)}
+#seq{font-family:var(--mono);font-size:2.4rem;letter-spacing:.4rem;text-align:center;min-height:3rem;margin:.8rem 0;color:var(--accent)}
+#seq .dim{color:#3a4468}
+#pad{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;max-width:340px;margin:0 auto}
+#pad button{font-family:var(--mono);font-size:1.5rem;padding:1rem}
+#pad .b0{background:#1f2846;color:var(--text)}#pad .b1{background:#2a3a66;color:var(--text)}
+#flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:5rem;background:rgba(13,18,32,.85);z-index:50}
+table{width:100%;border-collapse:collapse;margin-top:.8rem;font-size:.95rem}
+th,td{padding:.5rem .6rem;border-bottom:1px solid #232b47;text-align:left}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+tr.best td{color:var(--accent2);font-weight:700}
+.convline{font-family:var(--mono);font-size:1.15rem;margin:.35rem 0;word-break:break-all}
+.convline b{color:var(--accent2);font-weight:600}
+h3{margin-bottom:.6rem}
+.subblock{margin-top:1.2rem}
+footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+<h1><span class="logo"><span>Бит</span> &amp; <span>Байт</span></span></h1>
+<p style="margin-top:.4rem"><span class="float">⌨️</span> <span class="float">💾</span> <span class="float">🧠</span></p>
+<p style="margin-top:.6rem;color:var(--accent2);font-weight:600">Автор проекта: Тоиров Ардашер, 10 «Т»</p>
+</header>
+<main>
+
+<section id="together">
+<h2><span class="em">👥</span>Играть вместе</h2>
+<p style="margin-bottom:.7rem">Впиши своё имя — и твои рекорды попадут в таблицу. Передавай телефон по кругу и выясняй, кто главный процессор класса!</p>
+<input id="playerName" placeholder="Твоё имя" maxlength="16">
+<div id="leaderWrap"></div>
+<p class="muted" style="margin-top:.8rem">🏆 Лучший результат подсвечен золотом. Всё хранится прямо на телефоне — интернет не нужен.<br>Весь сайт написан вручную на HTML, CSS и JavaScript — без конструкторов.</p>
+</section>
+
+<section id="quiz">
+<h2><span class="em">🧠</span>Викторина «Мозг процессора»</h2>
+<p class="muted">10 случайных вопросов из 20 — каждая игра новая!</p>
+<div id="quizBox">
+<div class="stat"><div><div class="big" id="qScore">0</div><div class="muted">очки</div></div><div><div class="big" id="qNum">1/10</div><div class="muted">вопрос</div></div></div>
+<p id="qText" style="font-size:1.1rem;font-weight:600;min-height:3rem"></p>
+<div class="qbtns" id="qBtns"></div>
+<div class="result" id="qResult"></div>
+<button id="qStart" class="ghost" style="margin-top:1rem">▶ Начать викторину</button>
+</div>
+</section>
+
+<section id="byte">
+<h2><span class="em">⚡</span>Собери байт</h2>
+<p>Лови <b>единицы (1)</b> — они дают очки и заполняют байт. Не трогай <b>нули-вирусы (0)</b> — они отнимают очки! Собрал 8 единиц — собрал полный байт и получил бонус.</p>
+<div class="stat"><div><div class="big" id="bScore">0</div><div class="muted">очки</div></div><div><div class="big" id="bTime">15</div><div class="muted">секунд</div></div><div><div class="big" id="bBits">0/8</div><div class="muted">байт</div></div></div>
+<button id="bStart" class="ghost">▶ Начать игру</button>
+<div id="arena" style="margin-top:.8rem"></div>
+</section>
+
+<section id="sprint">
+<h2><span class="em">🏃</span>Бинарный спринт</h2>
+<p>На экране двоичное число — выбери, чему оно равно в десятичной. Правильно: +1. Ошибка: −1.</p>
+<div class="stat"><div><div class="big" id="sScore">0</div><div class="muted">очки</div></div><div><div class="big" id="sTime">20</div><div class="muted">секунд</div></div></div>
+<div id="sBin" class="mono" style="font-size:2.2rem;text-align:center;color:var(--accent2);min-height:3rem"></div>
+<div class="qbtns" id="sBtns"></div>
+<div class="result" id="sResult"></div>
+<button id="sStart" class="ghost" style="margin-top:1rem">▶ Начать спринт</button>
+</section>
+
+<section id="memory">
+<h2><span class="em">🧩</span>Память ОЗУ</h2>
+<p>Запомни последовательность битов и повтори её. С каждым раундом — на один бит длиннее. До какого раунда дотянешь?</p>
+<div class="stat"><div><div class="big" id="mRound">1</div><div class="muted">раунд</div></div><div><div class="big" id="mBest">0</div><div class="muted">рекорд</div></div></div>
+<div id="seq"></div>
+<div id="pad">
+<button class="b0" onclick="memPress(0)">0</button>
+<button class="b1" onclick="memPress(1)">1</button>
+</div>
+<div class="result" id="mResult"></div>
+<button id="mStart" class="ghost" style="margin-top:1rem">▶ Начать</button>
+</section>
+
+<section id="ping">
+<h2><span class="em">🏓</span>Пинг</h2>
+<p>Как только поле загорится <span class="gold" style="font-weight:700">зелёным</span> — жми как можно быстрее! Замедлился — попытка сгорела. 5 попыток, лучший отклик сохраняется.</p>
+<div id="pField" style="height:160px;border-radius:10px;border:1px solid #2c3554;background:#0f1628;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--muted)">Жми «Начать»</div>
+<div class="stat" style="margin-top:.8rem"><div><div class="big" id="pLast">—</div><div class="muted">мс, последняя</div></div><div><div class="big" id="pBest2">—</div><div class="muted">мс, рекорд</div></div></div>
+<button id="pStart" class="ghost">▶ Начать</button>
+</section>
+
+<section id="conv">
+<h2><span class="em">🔢</span>Переводчик систем счисления</h2>
+<h3>Из десятичной → в двоичную, шестнадцатеричную и восьмеричную</h3>
+<p class="muted">Число может быть любым — хоть миллиард. Ограничений нет!</p>
+<input id="decIn" type="text" inputmode="numeric" placeholder="Например: 2026">
+<button id="decGo" style="margin-top:.6rem">Перевести</button>
+<div id="decOut"></div>
+
+<div class="subblock">
+<h3>Из двоичной → в десятичную</h3>
+<p class="muted">Введи любое двоичное число — из нулей и единиц. Хоть на 50 разрядов!</p>
+<input id="binIn" type="text" inputmode="numeric" placeholder="Например: 1010101">
+<button id="binGo" style="margin-top:.6rem">Перевести</button>
+<div id="binOut"></div>
+</div>
+</section>
+
+</main>
+<footer>Бит &amp; Байт — сделано на HTML + CSS + JavaScript 🖤<br>Автор проекта: Тоиров Ардашер, 10 «Т»</footer>
+
+<script>
+// ---------- Общие утилиты ----------
+const $=id=>document.getElementById(id);
+function saveScore(game,score){
+  const name=($('playerName').value||'').trim()||'Игрок';
+  let rows=JSON.parse(localStorage.getItem('bb_records')||'[]');
+  rows.push({name:name,game:game,score:score,time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});
+  rows=rows.slice(-40);
+  localStorage.setItem('bb_records',JSON.stringify(rows));
+  renderLeader();
+}
+function renderLeader(){
+  const rows=JSON.parse(localStorage.getItem('bb_records')||'[]');
+  if(!rows.length){$('leaderWrap').innerHTML='<p class="muted" style="margin-top:.6rem">Пока никто не играл. Стань первым!</p>';return}
+  const max=Math.max(...rows.map(r=>r.score));
+  let html='<table><tr><th>Игрок</th><th>Игра</th><th>Очки</th><th>Время</th></tr>';
+  rows.slice().reverse().forEach(r=>{
+    html+='<tr class="'+(r.score===max&&max>0?'best':'')+'"><td>'+esc(r.name)+'</td><td>'+r.game+'</td><td>'+r.score+'</td><td>'+r.time+'</td></tr>';
+  });
+  $('leaderWrap').innerHTML=html+'</table>';
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+$('playerName').addEventListener('input',renderLeader);
+renderLeader();
+
+// ---------- Викторина ----------
+const QUESTIONS=[
+ ['Сколько бит в одном байте?',['4','8','16','32'],1],
+ ['Какое число в двоичной системе — это 101?',['3','5','6','9'],1],
+ ['Что делает процессор?',['Хранит файлы','Выполняет команды и вычисления','Показывает картинку','Ловит Wi-Fi'],1],
+ ['Как называется устройство ввода?',['Монитор','Принтер','Клавиатура','Колонки'],2],
+ ['Что такое алгоритм?',['Вирус','Точная последовательность действий','Игра','Файл с музыкой'],1],
+ ['Сколько байт в килобайте?',['100','512','1024','2048'],2],
+ ['Какая система счисления используется в компьютерах?',['Десятичная','Двоичная','Троичная','Шестидесятеричная'],1],
+ ['Что такое RAM (ОЗУ)?',['Видеокарта','Оперативная память','Процессор','Материнская плата'],1],
+ ['Какой язык используется для стилей на сайтах?',['HTML','CSS','Python','C++'],1],
+ ['Что выведет print(2+3*2) в Python?',['10','8','12','7'],1],
+ ['Что такое цикл в программировании?',['Ошибка','Повтор действий','Название файла','Игра'],1],
+ ['Сколько значений может принимать один бит?',['2','8','10','16'],0],
+ ['Что такое переменная?',['Именованное место для данных','Вид монитора','Часть клавиатуры','Программа-вирус'],0],
+ ['Какой тег делает заголовок в HTML?',['<p>','<h1>','<div>','<br>'],1],
+ ['Чему равно 110 в двоичной системе?',['4','5','6','7'],2],
+ ['Что такое компилятор?',['Программа, переводящая код в машинный язык','Антивирус','Игра','Клавиша'],0],
+ ['Сколько пикселей в мегапикселе?',['100','1 000','1 000 000','100 000 000'],2],
+ ['Что делает команда if?',['Проверяет условие','Удаляет файл','Выключает ПК','Меняет шрифт'],0],
+ ['Какая память быстрее: ОЗУ или жёсткий диск?',['Жёсткий диск','ОЗУ','Одинаково','Зависит от цвета'],1],
+ ['Что такое GPU?',['Графический процессор','Жёсткий диск','Модем','Кулер'],0]
+];
+let qOrder=[],qIdx=0,qScore=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+$('qStart').onclick=()=>{qOrder=shuffle(QUESTIONS.map((q,i)=>i)).slice(0,10);qIdx=0;qScore=0;$('qStart').style.display='none';showQ()};
+function showQ(){
+  const q=QUESTIONS[qOrder[qIdx]];
+  $('qNum').textContent=(qIdx+1)+'/10';
+  $('qText').textContent=q[0];
+  $('qResult').textContent='';
+  const btns=$('qBtns');btns.innerHTML='';
+  const order=shuffle([0,1,2,3]);
+  order.forEach(oi=>{
+    const b=document.createElement('button');
+    b.textContent=q[1][oi];
+    b.onclick=()=>{
+      if(oi===q[2]){b.classList.add('right');qScore++;$('qResult').innerHTML='<span class="ok">✓ Верно!</span>'}
+      else{b.classList.add('wrong');$('qResult').innerHTML='<span class="fail">✗ Правильно: '+q[1][q[2]]+'</span>'}
+      $('qScore').textContent=qScore;
+      Array.from(btns.children).forEach(x=>x.disabled=true);
+      setTimeout(()=>{qIdx++;qIdx<10?showQ():endQ()},900);
+    };
+    btns.appendChild(b);
+  });
+}
+function endQ(){
+  const r=qScore>=9?'🔥 Ты процессор!':qScore>=7?'👍 Сильный результат!':qScore>=5?'🙂 Неплохо, есть куда расти':'💪 Потренируйся ещё';
+  $('qResult').innerHTML='<span class="gold">Итог: '+qScore+' из 10. '+r+'</span>';
+  $('qStart').style.display='inline-block';$('qStart').textContent='↻ Играть ещё';
+  $('qText').textContent='';$('qBtns').innerHTML='';$('qNum').textContent='—/10';
+  saveScore('Викторина',qScore);
+}
+
+// ---------- Собери байт ----------
+let bTimer=null,bTimeLeft=15,bScoreNow=0,bBitsCount=0,bCells=0;
+$('bStart').onclick=()=>{
+  bScoreNow=0;bBitsCount=0;bTimeLeft=15;
+  $('bScore').textContent='0';$('bBits').textContent='0/8';$('bTime').textContent='15';
+  $('bStart').style.display='none';
+  spawnCell();
+  bTimer=setInterval(()=>{
+    bTimeLeft--;$('bTime').textContent=bTimeLeft;
+    if(bTimeLeft<=0){clearInterval(bTimer);endByte()}
+  },1000);
+};
+function spawnCell(){
+  if(bTimeLeft<=0)return;
+  const arena=$('arena');
+  const isVirus=Math.random()<0.3;
+  const c=document.createElement('div');
+  c.className='cell';
+  c.textContent=isVirus?'0':'1';
+  c.style.color=isVirus?'#f87171':'#4da3ff';
+  c.style.left=Math.random()*(arena.clientWidth-40)+'px';
+  c.style.top=Math.random()*(arena.clientHeight-40)+'px';
+  c.onclick=()=>{
+    if(c.dataset.done)return;c.dataset.done='1';
+    if(isVirus){bScoreNow=Math.max(0,bScoreNow-2);c.style.color='#f87171'}
+    else{bScoreNow++;bBitsCount++;c.style.color='#4ade80'}
+    $('bScore').textContent=bScoreNow;$('bBits').textContent=Math.min(bBitsCount,8)+'/8';
+    if(bBitsCount>=8){bBitsCount=0;bScoreNow+=10;$('bScore').textContent=bScoreNow}
+    c.remove();spawnCell();
+  };
+  arena.appendChild(c);bCells++;
+  setTimeout(()=>{if(c.parentNode)c.remove()},1800);
+  if(bCells<3)setTimeout(spawnCell,700);else bCells=0;
+}
+function endByte(){
+  $('arena').innerHTML='';
+  $('bStart').style.display='inline-block';$('bStart').textContent='↻ Играть ещё';
+  $('bTime').textContent='0';
+  saveScore('Собери байт',bScoreNow);
+}
+
+// ---------- Бинарный спринт ----------
+let sTimer=null,sTimeLeft=20,sScoreNow=0;
+$('sStart').onclick=()=>{
+  sScoreNow=0;sTimeLeft=20;
+  $('sScore').textContent='0';$('sTime').textContent='20';
+  $('sStart').style.display='none';
+  nextS();
+  sTimer=setInterval(()=>{sTimeLeft--;$('sTime').textContent=sTimeLeft;if(sTimeLeft<=0){clearInterval(sTimer);endSprint()}},1000);
+};
+function nextS(){
+  const n=1+Math.floor(Math.random()*15);
+  $('sBin').textContent=n.toString(2);
+  $('sResult').textContent='';
+  const opts=new Set([n]);const wrongs=[n+1,n-1,n+2,n-2,n+3,n*2,Math.round(n/2)];
+  shuffle(wrongs).forEach(w=>{if(opts.size<4&&w>0)opts.add(w)});
+  const btns=$('sBtns');btns.innerHTML='';
+  shuffle(Array.from(opts)).forEach(v=>{
+    const b=document.createElement('button');
+    b.textContent=v;
+    b.onclick=()=>{
+      if(v===n){sScoreNow++;$('sResult').innerHTML='<span class="ok">✓ +1</span>'}
+      else{sScoreNow=Math.max(0,sScoreNow-1);$('sResult').innerHTML='<span class="fail">✗ Правильно: '+n+' (это '+n.toString(2)+')</span>'}
+      $('sScore').textContent=sScoreNow;
+      Array.from(btns.children).forEach(x=>x.disabled=true);
+      setTimeout(()=>{if(sTimeLeft>0)nextS()},600);
+    };
+    btns.appendChild(b);
+  });
+}
+function endSprint(){
+  $('sBin').textContent='';$('sBtns').innerHTML='';
+  $('sResult').innerHTML='<span class="gold">Время! Твой счёт: '+sScoreNow+'</span>';
+  $('sStart').style.display='inline-block';$('sStart').textContent='↻ Ещё спринт';
+  saveScore('Бинарный спринт',sScoreNow);
+}
+
+// ---------- Память ОЗУ ----------
+let mSeq=[],mPos=0,mRoundNow=1,mBusy=false,mBestVal=0;
+$('mStart').onclick=()=>{mSeq=[];mRoundNow=1;$('mRound').textContent='1';$('mResult').textContent='';$('mStart').style.display='none';nextRound()};
+function nextRound(){
+  mSeq.push(Math.floor(Math.random()*2));mPos=0;mBusy=true;
+  $('mResult').textContent='Смотри…';$('seq').textContent='';
+  let i=0;
+  const iv=setInterval(()=>{
+    $('seq').innerHTML='<span class="dim">'+'0'.repeat(mSeq.length-1-i).split('').join(' ')+'</span> '+mSeq.slice(i).join(' ');
+    i++;
+    if(i>=mSeq.length){clearInterval(iv);mBusy=false;$('mResult').textContent='Твой ход! Нажимай биты.'}
+  },700);
+}
+function memPress(v){
+  if(mBusy||!mSeq.length)return;
+  if(mSeq[mPos]===v){
+    mPos++;
+    if(mPos>=mSeq.length){
+      $('mResult').innerHTML='<span class="ok">✓ Раунд '+mRoundNow+' пройден!</span>';
+      mRoundNow++;$('mRound').textContent=mRoundNow;
+      if(mRoundNow-1>mBestVal){mBestVal=mRoundNow-1;$('mBest').textContent=mBestVal}
+      setTimeout(nextRound,900);
+    }
+  }else{
+    $('mResult').innerHTML='<span class="fail">✗ Не тот бит! Рекорд: '+mBestVal+' раунд(ов).</span>';
+    $('mStart').style.display='inline-block';$('mStart').textContent='↻ Ещё раз';
+    saveScore('Память ОЗУ',mBestVal);mSeq=[];
+  }
+}
+
+// ---------- Пинг ----------
+let pState='idle',pTimeout=null,pTrials=0,pTimes=[];
+$('pStart').onclick=()=>{pTrials=0;pTimes=[];$('pStart').style.display='none';armPing()};
+function armPing(){
+  pState='wait';
+  $('pField').style.background='#0f1628';$('pField').style.color='#8b93ad';
+  $('pField').textContent='Жди зелёного…';
+  pTimeout=setTimeout(()=>{
+    pState='go';
+    $('pField').style.background='#14532d';$('pField').style.color='#4ade80';
+    $('pField').textContent='ЖМИ!';
+    $('pField').dataset.t0=Date.now();
+  },1200+Math.random()*2500);
+}
+$('pField').onclick=()=>{
+  if(pState==='wait'){clearTimeout(pTimeout);pState='idle';$('pField').textContent='⚠ Рано! Попытка сгорела.';nextTrial();return}
+  if(pState==='go'){
+    const ms=Date.now()-Number($('pField').dataset.t0);
+    pTimes.push(ms);$('pLast').textContent=ms;
+    $('pField').textContent=ms+' мс';
+    pState='idle';nextTrial();
+  }
+};
+function nextTrial(){
+  pTrials++;
+  if(pTrials>=5){
+    const best=Math.min(...pTimes);
+    $('pBest2').textContent=best;
+    $('pField').textContent='Финиш! Лучший отклик: '+best+' мс';
+    $('pStart').style.display='inline-block';$('pStart').textContent='↻ Ещё раз';
+    saveScore('Пинг',best);
+  }else{
+    setTimeout(armPing,1200);
+  }
+}
+
+// ---------- Переводчик ----------
+// десятичная → двоичная/шестнадцатеричная/восьмеричная (BigInt — без ограничений!)
+function decToAll(decStr){
+  const clean=decStr.replace(/\s/g,'');
+  if(!/^\d+$/.test(clean))return null;
+  const n=BigInt(clean);
+  if(n<0n)return null;
+  return{bin:n.toString(2),hex:n.toString(16).toUpperCase(),oct:n.toString(8)};
+}
+$('decGo').onclick=()=>{
+  const r=decToAll($('decIn').value);
+  const out=$('decOut');
+  if(r===null){out.innerHTML='<div class="result fail">Введи целое число — только цифры, без пробелов и минусов.</div>';return}
+  out.innerHTML=
+    '<div class="result convline">Двоичная: <b>'+r.bin+'</b></div>'+
+    '<div class="convline">Шестнадцатеричная: <b>'+r.hex+'</b></div>'+
+    '<div class="convline">Восьмеричная: <b>'+r.oct+'</b></div>';
+  if(r.bin.length<=64){
+    const padded=r.bin.padStart(8,'0');
+    const cells=padded.split('').map(b=>'<span class="mono" style="color:'+(b==='1'?'#4da3ff':'#3a4468')+';font-size:1.4rem;margin-right:.35rem">'+b+'</span>').join('');
+    out.innerHTML+='<div class="convline">В виде байтов: '+cells+'</div>';
+  }else{
+    out.innerHTML+='<div class="convline muted">Это число занимает '+r.bin.length+' бит ('+Math.ceil(r.bin.length/8)+' байт) — слишком длинно, чтобы показать разрядами, но перевод верный!</div>';
+  }
+};
+$('decIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('decGo').click()});
+
+// двоичная → десятичная (BigInt — без ограничений!)
+function binToDec(binStr){
+  const clean=binStr.replace(/\s/g,'');
+  if(!/^[01]+$/.test(clean))return null;
+  let n=0n;
+  for(const ch of clean)n=n*2n+BigInt(ch==='1'?1:0);
+  return n;
+}
+$('binGo').onclick=()=>{
+  const r=binToDec($('binIn').value);
+  const out=$('binOut');
+  if(r===null){out.innerHTML='<div class="result fail">Введи число только из нулей и единиц.</div>';return}
+  out.innerHTML='<div class="result convline">Десятичная: <b>'+r.toString()+'</b></div>';
+};
+$('binIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('binGo').click()});
+</script>
+</body>
+</html>
