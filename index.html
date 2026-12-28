@@ -1,1 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бит &amp; Байт — игры про двоичную систему</title>
+<style>
+:root{
+ --bg:#0e1526; --panel:#1a2338; --panel2:#223055; --line:#31415f;
+ --text:#e8edf7; --muted:#9fb0cc; --accent:#ffd54a; --accent2:#4fc3f7;
+ --ok:#5be584; --bad:#ff7b72;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PT Sans",Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent2)}
+.top{position:sticky;top:0;z-index:5;background:rgba(14,21,38,.94);border-bottom:1px solid var(--line)}
+.top .wrap{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:bold;font-size:20px;color:var(--accent);white-space:nowrap}
+.logo .amp{color:var(--accent2)}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a{color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:8px;font-size:15px}
+.top nav a:hover{color:var(--text);background:var(--panel)}
+.top nav a.on{color:var(--accent);background:var(--panel2)}
+main{max-width:960px;margin:0 auto;padding:28px 16px 80px}
+.screen{display:none}
+.screen.active{display:block}
+h1{font-size:36px;margin:.2em 0 .3em}
+h2{font-size:26px;margin:.6em 0 .4em;color:var(--accent)}
+h3{font-size:20px;margin:.2em 0 .6em}
+p{margin:.4em 0}
+.lead{color:var(--muted);font-size:18px;max-width:620px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
+.btn{display:inline-block;background:var(--accent);color:#1b1400;border:0;border-radius:10px;padding:12px 22px;font-size:17px;font-weight:bold;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.ghost:hover{background:rgba(255,213,74,.1)}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.hero-bin span{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--accent2);border-radius:8px;padding:6px 10px;margin:4px 6px 0 0;font-weight:bold;letter-spacing:2px}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.game-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--text)}
+.game-card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.game-card svg{width:38px;height:38px;fill:none;stroke:var(--accent2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.game-card b{display:block;margin:8px 0 4px;font-size:17px}
+.game-card small{color:var(--muted)}
+.bitrow{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.bit{width:64px;padding:10px 0;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-weight:bold;cursor:pointer;user-select:none;font-size:18px}
+.bit small{display:block;font-size:11px;font-weight:normal}
+.bit.on{background:var(--accent);color:#1b1400;border-color:var(--accent)}
+.bit.on small{color:#5c4a00}
+.big{font-size:32px;font-weight:bold;color:var(--accent)}
+.msg{min-height:26px;margin:10px 0;font-weight:bold}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.stat{color:var(--muted);font-size:15px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:17px;cursor:pointer;font-family:inherit}
+.opt:hover:not(:disabled){border-color:var(--accent2)}
+.opt.right{background:rgba(91,229,132,.18);border-color:var(--ok)}
+.opt.wrong{background:rgba(255,123,114,.14);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.opt.right,.opt.wrong{color:var(--text)}
+.ping-box{height:220px;border-radius:14px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;cursor:pointer;background:#7f1d1d;color:#fecaca;user-select:none}
+.ping-box.ready{background:#14532d;color:#bbf7d0}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+select,input{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px;font-size:16px;font-family:inherit}
+input{width:220px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:normal;font-size:14px}
+.steps{background:var(--panel2);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px;color:var(--muted)}
+.steps div{padding:2px 0}
+.result{font-size:26px;font-weight:bold;color:var(--ok);margin-top:10px}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:20px 16px;font-size:14px}
+@media (prefers-reduced-motion:no-preference){
+ .pre{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+ .reveal{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+ .screen.active{animation:fade .35s ease}
+ @keyframes fade{from{opacity:0}to{opacity:1}}
+}
+a:focus-visible,button:focus-visible,.bit:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.hint{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="logo">Бит <span class="amp">&amp;</span> Байт</div>
+ <nav>
+  <a href="#home" data-nav="home">Главная</a>
+  <a href="#sbyte" data-nav="sbyte">Собери байт</a>
+  <a href="#quiz" data-nav="quiz">Квиз</a>
+  <a href="#ping" data-nav="ping">Пинг</a>
+  <a href="#conv" data-nav="conv">Переводчик</a>
+  <a href="#board" data-nav="board">Рекорды</a>
+ </nav>
+</div></header>
+<main>
 
+<section id="home" class="screen active">
+ <div class="hero-bin"><span>01000001</span><span>01000010</span><span>01000011</span></div>
+ <h1>Бит <span style="color:var(--accent2)">&amp;</span> Байт</h1>
+ <p class="lead">Игры, которые научат чувствовать двоичную систему: не зубрить переводы, а щёлкать битами и видеть, как число собирается само.</p>
+ <div class="chips"><a class="btn" href="#sbyte">Начать играть</a><a class="btn ghost" href="#quiz">Пройти квиз</a></div>
+ <h2>Что внутри</h2>
+ <div class="game-grid">
+  <a class="game-card" href="#sbyte"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><circle cx="15" cy="9" r="1.4"/><circle cx="9" cy="15" r="1.4"/><circle cx="15" cy="15" r="1.4"/></svg><b>Собери байт</b><small>Собери число из битов: 128, 64, 32…</small></a>
+  <a class="game-card" href="#quiz"><svg viewBox="0 0 24 24"><path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 8.7l5.4-.8z"/></svg><b>Кто хочет стать байтом</b><small>20 вопросов с нарастающей сложностью</small></a>
+  <a class="game-card" href="#ping"><svg viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></svg><b>Пинг</b><small>Успей щёлкнуть, когда поле станет зелёным</small></a>
+  <a class="game-card" href="#conv"><svg viewBox="0 0 24 24"><path d="M4 7h13m0 0l-3.5-3.5M17 7l-3.5 3.5M20 17H7m0 0l3.5-3.5M7 17l3.5 3.5"/></svg><b>Переводчик</b><small>Число в любую систему и обратно, с разбором</small></a>
+ </div>
+ <h2>Зачем это нужно</h2>
+ <p>Переводы чисел — одна из самых трудных тем школьной информатики: привычная десятичная запись заменяется нулями и единицами, а правила перевода не похожи на обычную арифметику. Здесь тема отрабатывается через действие: мозг запоминает закономерности быстрее, когда сам щёлкает битами.</p>
+</section>
+
+<section id="sbyte" class="screen">
+ <h2>Собери байт</h2>
+ <p>Задано десятичное число. Включи нужные биты — 128, 64, 32, 16, 8, 4, 2 и 1 — так, чтобы сумма сошлась.</p>
+ <div class="panel">
+  <p class="hint">Собери число:</p>
+  <div class="big" id="sb-target">—</div>
+  <div class="bitrow" id="sb-bits"></div>
+  <div class="row"><div>Сейчас: <b id="sb-cur">0</b></div><div>В двоичной: <b id="sb-bin">00000000</b></div></div>
+  <div class="msg" id="sb-msg"></div>
+  <div class="row"><button class="btn" id="sb-check">Проверить</button><button class="btn ghost" id="sb-new">Новое число</button></div>
+  <p class="stat">Очки: <b id="sb-score">0</b> · Серия: <b id="sb-streak">0</b></p>
+ </div>
+</section>
+
+<section id="quiz" class="screen">
+ <h2>Кто хочет стать байтом</h2>
+ <div class="panel">
+  <div id="quiz-intro">
+   <p>20 вопросов: от простых до серьёзных. За каждый верный ответ — 10 очков. Уровни идут по нарастающей: сначала лёгкие переводы, в конце — настоящие экзаменационные задания.</p>
+   <button class="btn" id="quiz-start">Начать квиз</button>
+  </div>
+  <div id="quiz-game" style="display:none">
+   <p class="hint">Вопрос <b id="q-num"></b> из 20 · Очки: <b id="q-score">0</b></p>
+   <h3 id="q-text"></h3>
+   <div id="q-opts"></div>
+   <div class="msg" id="q-msg"></div>
+   <button class="btn" id="q-next" style="display:none">Далее</button>
+  </div>
+  <div id="quiz-end" style="display:none">
+   <h3>Квиз пройден!</h3>
+   <div class="big" id="q-final"></div>
+   <p id="q-verdict" class="lead"></p>
+   <button class="btn" id="quiz-again">Ещё раз</button>
+  </div>
+ </div>
+</section>
+
+<section id="ping" class="screen">
+ <h2>Пинг</h2>
+ <p>Поле станет зелёным в случайный момент. Щёлкни как можно быстрее — но не раньше времени, иначе раунд сгорит.</p>
+ <div class="panel">
+  <div class="ping-box" id="ping-box">Старт</div>
+  <div class="msg" id="ping-msg"></div>
+  <p class="stat">Лучшее время: <b id="ping-best">—</b></p>
+ </div>
+</section>
+
+<section id="conv" class="screen">
+ <h2>Переводчик</h2>
+ <p>Введите число, выберите системы счисления — и получите перевод с пошаговым разбором.</p>
+ <div class="panel">
+  <div class="row">
+   <input id="cv-in" placeholder="Например, 25 или 1101">
+   <select id="cv-from"><option value="10">из десятичной</option><option value="2">из двоичной</option><option value="8">из восьмеричной</option><option value="16">из шестнадцатеричной</option></select>
+   <select id="cv-to"><option value="2">в двоичную</option><option value="10">в десятичную</option><option value="8">в восьмеричную</option><option value="16">в шестнадцатеричную</option></select>
+   <button class="btn" id="cv-go">Перевести</button>
+  </div>
+  <div class="msg" id="cv-msg"></div>
+  <div class="result" id="cv-out"></div>
+  <div class="steps" id="cv-steps"></div>
+ </div>
+</section>
+
+<section id="board" class="screen">
+ <h2>Таблица рекордов</h2>
+ <p>Рекорды хранятся в вашем браузере — когда вернёшься на сайт, они будут на месте.</p>
+ <div class="panel">
+  <table>
+   <tr><th>Игра</th><th>Твой рекорд</th></tr>
+   <tr><td>Собери байт — лучшая серия</td><td id="r-sbyte">—</td></tr>
+   <tr><td>Кто хочет стать байтом — очки</td><td id="r-quiz">—</td></tr>
+   <tr><td>Пинг — лучшее время</td><td id="r-ping">—</td></tr>
+  </table>
+  <div class="msg" id="board-msg"></div>
+  <button class="btn ghost" id="board-reset">Сбросить рекорды</button>
+ </div>
+</section>
+
+</main>
+<footer>Бит &amp; Байт — проект по информатике: учим двоичную систему в игре</footer>
+
+<script>
+'use strict';
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* ---------- навигация ---------- */
+function show(id){
+  $$('.screen').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+  $$('.top nav a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-nav') === id); });
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', function(){
+  var id = location.hash.slice(1) || 'home';
+  if (document.getElementById(id)) show(id);
+});
+
+/* ---------- рекорды ---------- */
+var REC_KEY = 'bitbyte_records_v2';
+function loadRecs(){ try { return JSON.parse(localStorage.getItem(REC_KEY)) || {}; } catch(e){ return {}; } }
+function saveRec(game, val, bigger){
+  var r = loadRecs();
+  var better = !(game in r) || (bigger ? val > r[game] : val < r[game]);
+  if (better){ r[game] = val; try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch(e){} renderBoard(); }
+  return better;
+}
+function renderBoard(){
+  var r = loadRecs();
+  $('#r-sbyte').textContent = ('sbyte' in r) ? r.sbyte : '—';
+  $('#r-quiz').textContent = ('quiz' in r) ? r.quiz : '—';
+  $('#r-ping').textContent = ('ping' in r) ? r.ping + ' мс' : '—';
+}
+$('#board-reset').addEventListener('click', function(){
+  try { localStorage.removeItem(REC_KEY); } catch(e){}
+  renderBoard();
+  var m = $('#board-msg'); m.textContent = 'Рекорды сброшены'; m.className = 'msg ok';
+  setTimeout(function(){ m.textContent = ''; }, 2000);
+});
+
+/* ---------- Собери байт ---------- */
+var W = [128, 64, 32, 16, 8, 4, 2, 1];
+var sb = { target: 0, on: [false,false,false,false,false,false,false,false], score: 0, streak: 0 };
+function sbRender(){
+  $('#sb-target').textContent = sb.target;
+  var row = $('#sb-bits');
+  row.innerHTML = '';
+  W.forEach(function(w, i){
+    var d = document.createElement('div');
+    d.className = 'bit' + (sb.on[i] ? ' on' : '');
+    d.setAttribute('data-w', w);
+    d.setAttribute('role', 'button');
+    d.setAttribute('tabindex', '0');
+    d.textContent = sb.on[i] ? '1' : '0';
+    var sm = document.createElement('small'); sm.textContent = w;
+    d.appendChild(sm);
+    d.addEventListener('click', function(){
+      sb.on[i] = !sb.on[i];
+      var m = $('#sb-msg'); m.textContent = ''; m.className = 'msg';
+      sbRender();
+    });
+    row.appendChild(d);
+  });
+  var sum = 0;
+  sb.on.forEach(function(v, i){ if (v) sum += W[i]; });
+  $('#sb-cur').textContent = sum;
+  $('#sb-bin').textContent = sb.on.map(function(v){ return v ? '1' : '0'; }).join('');
+  $('#sb-score').textContent = sb.score;
+  $('#sb-streak').textContent = sb.streak;
+}
+function sbNew(){ sb.target = Math.floor(Math.random() * 256); sb.on = [false,false,false,false,false,false,false,false]; sbRender(); }
+$('#sb-check').addEventListener('click', function(){
+  var sum = 0; sb.on.forEach(function(v, i){ if (v) sum += W[i]; });
+  var m = $('#sb-msg');
+  if (sum === sb.target){
+    sb.streak++; sb.score += 10 + sb.streak * 2;
+    var rec = saveRec('sbyte', sb.streak, true);
+    m.textContent = 'Верно!' + (rec ? ' Новый рекорд серии!' : '');
+    m.className = 'msg ok';
+    setTimeout(sbNew, 750);
+  } else {
+    sb.streak = 0;
+    m.textContent = 'Не сходится: собрано ' + sum + ', а нужно ' + sb.target;
+    m.className = 'msg bad';
+    sbRender();
+  }
+});
+$('#sb-new').addEventListener('click', function(){
+  sb.streak = 0; sbRender(); sbNew();
+});
+
+/* ---------- Квиз: 20 вопросов ---------- */
+function shuffle(arr){
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function bin(n){ return n.toString(2); }
+function mkOpts(correct, wrongs){
+  var set = [String(correct)];
+  for (var k = 0; k < wrongs.length && set.length < 4; k++){
+    if (set.indexOf(String(wrongs[k])) === -1) set.push(String(wrongs[k]));
+  }
+  var d = 1;
+  while (set.length < 4 && d < 50){
+    var cand = String(Number(correct) + (d % 2 ? d : -d));
+    if (set.indexOf(cand) === -1) set.push(cand);
+    d++;
+  }
+  while (set.length < 4) set.push(String(Number(correct) + set.length * 7 + 3));
+  var c = String(correct);
+  shuffle(set);
+  return { opts: set, correct: c };
+}
+function qB2D(maxVal){
+  var n = 1 + Math.floor(Math.random() * maxVal);
+  var o = mkOpts(n, [n + 1, n - 1, n + 2, n - 2, n + 3]);
+  return { t: 'Чему равно ' + bin(n) + ' в двоичной системе в десятичной?', opts: o.opts, correct: o.correct };
+}
+function qD2B(maxVal){
+  var n = 1 + Math.floor(Math.random() * maxVal);
+  var o = mkOpts(bin(n), [bin(n + 1), bin(n - 1), bin(n + 2), bin(n - 2)]);
+  return { t: 'Переведи число ' + n + ' в двоичную систему', opts: o.opts, correct: o.correct };
+}
+function qPow(kmin, kmax){
+  var k = kmin + Math.floor(Math.random() * (kmax - kmin + 1));
+  var o = mkOpts(Math.pow(2, k), [Math.pow(2, k + 1), Math.pow(2, k - 1), Math.pow(2, k) + 1, Math.pow(2, k) - 1]);
+  return { t: 'Чему равно 2 в степени ' + k + '?', opts: o.opts, correct: o.correct };
+}
+function qAdd(maxVal){
+  var a = 1 + Math.floor(Math.random() * maxVal);
+  var b = 1 + Math.floor(Math.random() * maxVal);
+  var s = a + b;
+  var o = mkOpts(bin(s), [bin(s + 1), bin(Math.max(s - 1, 1)), bin(a) + bin(b), bin(s + 2)]);
+  return { t: 'Чему равна сумма ' + bin(a) + ' и ' + bin(b) + ' в двоичной системе?', opts: o.opts, correct: o.correct };
+}
+function qBits(maxVal){
+  var n = 2 + Math.floor(Math.random() * (maxVal - 1));
+  var len = bin(n).length;
+  var o = mkOpts(len, [len + 1, len - 1, len + 2]);
+  return { t: 'Сколько бит нужно, чтобы записать число ' + n + ' в двоичной системе?', opts: o.opts, correct: o.correct };
+}
+var Q_PARITY = { t: 'Какая цифра всегда стоит на последнем месте в двоичной записи чётного числа?', opts: shuffle(['0','1','2','4']), correct: '0' };
+function genQuiz(){
+  var qs = [];
+  qs.push(qB2D(15)); qs.push(qPow(1, 4)); qs.push(qB2D(31));
+  qs.push(qD2B(15)); qs.push(qB2D(31)); qs.push(qPow(1, 5));
+  qs.push(qD2B(63)); qs.push(qAdd(7)); qs.push(qB2D(63)); qs.push(qD2B(31));
+  qs.push(qAdd(15)); qs.push(qBits(100)); qs.push(qB2D(127)); qs.push(qD2B(127));
+  qs.push(qAdd(31)); qs.push(qD2B(255)); qs.push(qBits(255)); qs.push(qPow(8, 10));
+  qs.push(qB2D(127)); qs.push(qD2B(255));
+  qs[9] = Q_PARITY;
+  return qs;
+}
+var quiz = { qs: [], i: 0, score: 0, answered: false };
+function quizShow(){
+  $('#quiz-intro').style.display = 'none';
+  $('#quiz-end').style.display = 'none';
+  $('#quiz-game').style.display = 'block';
+  quiz = { qs: genQuiz(), i: 0, score: 0, answered: false };
+  qRender();
+}
+function qRender(){
+  var q = quiz.qs[quiz.i];
+  $('#q-num').textContent = quiz.i + 1;
+  $('#q-score').textContent = quiz.score;
+  $('#q-text').textContent = q.t;
+  $('#q-msg').textContent = '';
+  var box = $('#q-opts');
+  box.innerHTML = '';
+  q.opts.forEach(function(opt){
+    var b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.textContent = opt;
+    b.addEventListener('click', function(){ qAnswer(opt, b); });
+    box.appendChild(b);
+  });
+  $('#q-next').style.display = 'none';
+}
+function qAnswer(opt, btn){
+  if (quiz.answered) return;
+  quiz.answered = true;
+  var q = quiz.qs[quiz.i];
+  $$('#q-opts .opt').forEach(function(b){
+    b.disabled = true;
+    if (b.textContent === q.correct) b.classList.add('right');
+  });
+  var m = $('#q-msg');
+  if (opt === q.correct){
+    quiz.score += 10;
+    m.textContent = 'Верно! +10 очков'; m.className = 'msg ok';
+  } else {
+    btn.classList.add('wrong');
+    m.textContent = 'Не-а. Правильный ответ: ' + q.correct;
+    m.className = 'msg bad';
+  }
+  $('#q-score').textContent = quiz.score;
+  $('#q-next').style.display = 'inline-block';
+  $('#q-next').textContent = (quiz.i === quiz.qs.length - 1) ? 'Итоги' : 'Далее';
+}
+$('#q-next').addEventListener('click', function(){
+  quiz.answered = false;
+  quiz.i++;
+  if (quiz.i < quiz.qs.length){ qRender(); return; }
+  $('#quiz-game').style.display = 'none';
+  $('#quiz-end').style.display = 'block';
+  $('#q-final').textContent = quiz.score + ' из 200';
+  var v = $('#q-verdict');
+  if (quiz.score >= 180) v.textContent = 'Настоящий байт-мастер: 9 из 10 верных!';
+  else if (quiz.score >= 120) v.textContent = 'Крепкий уровень: большая часть темы уже в голове.';
+  else if (quiz.score >= 60) v.textContent = 'Хорошее начало — загляни в «Собери байт», чтобы добить переводы.';
+  else v.textContent = 'Не страшно: поиграй в «Собери байт» и «Переводчик», потом попробуй снова.';
+  saveRec('quiz', quiz.score, true);
+});
+$('#quiz-start').addEventListener('click', quizShow);
+$('#quiz-again').addEventListener('click', quizShow);
+
+/* ---------- Пинг ---------- */
+var ping = { phase: 'idle', timer: null, t0: 0 };
+function pingShowBest(){
+  var r = loadRecs();
+  $('#ping-best').textContent = ('ping' in r) ? r.ping + ' мс' : '—';
+}
+$('#ping-box').addEventListener('click', function(){
+  var box = $('#ping-box'), m = $('#ping-msg');
+  if (ping.phase === 'idle' || ping.phase === 'done' || ping.phase === 'early'){
+    ping.phase = 'wait';
+    box.className = 'ping-box';
+    box.textContent = 'Ждите зелёный…';
+    m.textContent = ''; m.className = 'msg';
+    ping.timer = setTimeout(function(){
+      ping.phase = 'ready';
+      ping.t0 = performance.now();
+      box.classList.add('ready');
+      box.textContent = 'ЖМИ!';
+    }, 1200 + Math.floor(Math.random() * 2600));
+  } else if (ping.phase === 'wait'){
+    clearTimeout(ping.timer);
+    ping.phase = 'early';
+    box.textContent = 'Старт';
+    m.textContent = 'Слишком рано! Раунд сгорел. Нажми ещё раз.'; m.className = 'msg bad';
+  } else if (ping.phase === 'ready'){
+    var ms = Math.round(performance.now() - ping.t0);
+    ping.phase = 'done';
+    box.textContent = 'Старт';
+    var rec = saveRec('ping', ms, false);
+    m.textContent = ms + ' мс' + (rec ? ' — новый рекорд!' : '');
+    m.className = 'msg ok';
+    pingShowBest();
+  }
+});
+
+/* ---------- Переводчик ---------- */
+var DIGITS = '0123456789abcdef';
+function convertStr(value, from, to){
+  var v = value.trim().toLowerCase();
+  if (!v) return null;
+  var re = (from === 10) ? /^-?[0-9]+$/ : new RegExp('^-?[0-9a-f]+$');
+  if (!re.test(v)) return null;
+  var neg = v.charAt(0) === '-';
+  if (neg) v = v.slice(1);
+  for (var i = 0; i < v.length; i++){
+    if (DIGITS.indexOf(v.charAt(i)) >= from) return null;
+  }
+  var n = parseInt(v, from);
+  if (isNaN(n) || n > 1048575) return null;
+  var res = (neg ? '-' : '') + n.toString(to).toUpperCase();
+  return { res: res, dec: n, neg: neg, clean: v };
+}
+function convSteps(dec, to){
+  var lines = [], n = dec;
+  if (n === 0) lines.push('0 делить некуда — остаётся 0');
+  while (n > 0){
+    lines.push(n + ' : ' + to + ' = ' + Math.floor(n / to) + ', остаток ' + (n % to));
+    n = Math.floor(n / to);
+  }
+  lines.push('Читаем остатки снизу вверх — и получаем ответ');
+  return lines;
+}
+$('#cv-go').addEventListener('click', function(){
+  var m = $('#cv-msg'), out = $('#cv-out'), st = $('#cv-steps');
+  var from = parseInt($('#cv-from').value, 10);
+  var to = parseInt($('#cv-to').value, 10);
+  var r = convertStr($('#cv-in').value, from, to);
+  m.textContent = ''; m.className = 'msg';
+  out.textContent = ''; st.innerHTML = '';
+  if (!r){
+    m.textContent = 'Проверь число: для системы с основанием ' + from + ' подходят только цифры ' + (from === 10 ? '0–9' : '0–' + DIGITS.charAt(from - 1).toUpperCase() + ' и значение не больше 1048575');
+    m.className = 'msg bad';
+    return;
+  }
+  out.textContent = r.res;
+  if (from === 10 && to !== 10){
+    st.innerHTML = r.steps ? '' : convSteps(r.dec, to).map(function(l){ return '<div>' + l + '</div>'; }).join('');
+  } else {
+    st.innerHTML = '<div>Сначала в десятичную: ' + $('#cv-in').value.toLowerCase() + ' (' + from + ') = ' + r.dec + ', затем в систему с основанием ' + to + '.</div>';
+  }
+});
+
+/* ---------- появление блоков ---------- */
+var io = null;
+try {
+  io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ en.target.classList.add('reveal'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  $$('.panel, .game-card').forEach(function(el){ el.classList.add('pre'); io.observe(el); });
+} catch(e){}
+
+/* ---------- старт ---------- */
+renderBoard();
+pingShowBest();
+sbNew();
+(function(){
+  var id = location.hash.slice(1) || 'home';
+  if (document.getElementById(id)) show(id);
+})();
+
+/* ---------- тестовый доступ ---------- */
+window.BB = {
+  genQuiz: genQuiz,
+  convertStr: convertStr,
+  convSteps: convSteps,
+  sb: sb,
+  W: W
+};
+</script>
+
+</body>
+</html>
